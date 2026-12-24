@@ -1,41 +1,232 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>MemoryGuard Dashboard</title>
-    <style>
-        body {
-            font-family: Arial;
-            background: #101827;
-            color: white;
-            text-align: center;
-            padding: 40px;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MemoryGuard Dashboard</title>
 
-        .box {
-            background: #1e293b;
-            padding: 30px;
-            margin: 20px;
-            border-radius: 15px;
-        }
+<style>
+* {
+    box-sizing: border-box;
+}
 
-        h1 {
-            color: #38bdf8;
-        }
-    </style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+}
+
+header {
+    background: #172554;
+    padding: 25px;
+    border-bottom: 1px solid #334155;
+}
+
+header h1 {
+    margin: 0;
+    color: #60a5fa;
+}
+
+header p {
+    color: #cbd5e1;
+}
+
+.container {
+    padding: 25px;
+}
+
+.status {
+    color: #4ade80;
+    margin: 15px 0;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 18px;
+    margin: 25px 0;
+}
+
+.card {
+    background: #1e293b;
+    padding: 22px;
+    border-radius: 12px;
+    border: 1px solid #334155;
+}
+
+.card h3 {
+    color: #94a3b8;
+}
+
+.card h2 {
+    color: #60a5fa;
+    font-size: 32px;
+}
+
+.panel {
+    background: #1e293b;
+    padding: 22px;
+    border-radius: 12px;
+    margin-top: 22px;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 13px;
+    border-bottom: 1px solid #334155;
+    text-align: left;
+}
+
+th {
+    color: #60a5fa;
+}
+
+input {
+    padding: 12px;
+    width: 100%;
+    max-width: 350px;
+    border-radius: 7px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: white;
+}
+
+button {
+    padding: 12px 20px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #94a3b8;
+}
+</style>
 </head>
 
 <body>
-    <h1>MemoryGuard</h1>
-    <h3>AI Memory Firewall Dashboard</h3>
 
-    <div class="box">
-        <h2>Memory Protection</h2>
-        <p>Protecting AI agents from memory poisoning.</p>
+<header>
+    <h1>🛡️ MemoryGuard</h1>
+    <p>AI Memory Firewall Dashboard</p>
+    <div class="status">● Memory Service Dashboard</div>
+</header>
+
+<div class="container">
+
+    <h2>Overview</h2>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Total Memories</h3>
+            <h2 id="total">--</h2>
+        </div>
+
+        <div class="card">
+            <h3>Company A</h3>
+            <h2 id="companyA">--</h2>
+        </div>
+
+        <div class="card">
+            <h3>Company B</h3>
+            <h2 id="companyB">--</h2>
+        </div>
+
+        <div class="card">
+            <h3>Company C</h3>
+            <h2 id="companyC">--</h2>
+        </div>
     </div>
 
-    <div class="box">
-        <h2>Security Status</h2>
-        <p>Memory monitoring system</p>
+    <div class="panel">
+        <h2>Memory Records</h2>
+
+        <input id="tenant"
+               placeholder="Enter tenant name (Company_A)">
+
+        <button onclick="loadMemories()">
+            Load Memories
+        </button>
+
+        <p id="message">Enter tenant name to load records.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Tenant</th>
+                    <th>Content</th>
+                    <th>Source</th>
+                </tr>
+            </thead>
+            <tbody id="records"></tbody>
+        </table>
     </div>
+
+</div>
+
+<footer>
+    MemoryGuard | AI Memory Firewall
+</footer>
+
+<script>
+async function loadMemories() {
+    const tenant = document.getElementById("tenant").value.trim();
+
+    if (!tenant) {
+        document.getElementById("message").textContent =
+            "Please enter a tenant name.";
+        return;
+    }
+
+    const message = document.getElementById("message");
+    const records = document.getElementById("records");
+
+    message.textContent = "Loading...";
+    records.innerHTML = "";
+
+    try {
+        const response = await fetch(
+            "/recall?tenant=" + encodeURIComponent(tenant)
+        );
+
+        if (!response.ok) {
+            throw new Error("API request failed");
+        }
+
+        const data = await response.json();
+
+        message.textContent = data.length + " memories found.";
+
+        document.getElementById("total").textContent = data.length;
+
+        data.forEach(memory => {
+            const row = document.createElement("tr");
+
+            [memory.tenant, memory.content, memory.source || "unknown"]
+                .forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                });
+
+            records.appendChild(row);
+        });
+
+    } catch (error) {
+        message.textContent = "Unable to load memories. Check API.";
+    }
+}
+</script>
+
 </body>
 </html>
